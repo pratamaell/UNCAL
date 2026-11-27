@@ -1,0 +1,1 @@
+<div class="card" aria-hidden="true"><div class="card-photo"></div><div class="card-body"><div style="height:14px;width:42%;background:#e8efea;border-radius:8px"></div><div style="height:20px;width:78%;margin-top:14px;background:#e8efea;border-radius:8px"></div><div style="height:14px;width:55%;margin-top:12px;background:#e8efea;border-radius:8px"></div></div></div>

@@ -1,0 +1,16 @@
+<?php use App\Core\Auth;use App\Core\Csrf;use App\Core\View;$e=View::escape(...);$title='Profil';require BASE_PATH.'/views/components/header.php';$roleLabels=['wisatawan'=>'Wisatawan','pengelola'=>'Pengelola','admin'=>'Administrator']; ?>
+<main class="wrap content">
+    <section class="judul-layar"><p class="t-judul-1">Profil saya</p><p class="t-body">Kelola akun dan akses UNCAL.</p></section>
+    <section class="panel profile-card" aria-label="Informasi akun">
+        <div class="profile-avatar" aria-hidden="true"><?php if(!empty($profile['profile_photo_path'])): ?><img src="<?= $e($profile['profile_photo_path']) ?>" alt=""><?php else: ?><?= $e(mb_strtoupper(mb_substr((string)$profile['nama'],0,1))) ?><?php endif; ?></div>
+        <h1 class="t-judul-2"><?= $e($profile['nama']) ?></h1>
+        <p class="t-body"><?= $e($profile['email']) ?></p>
+        <div class="badges"><span class="badge"><?= $e($roleLabels[$profile['role']]??$profile['role']) ?></span><span class="badge <?= $profile['email_verified_at']?'':'pending' ?>"><?= $profile['email_verified_at']?'Email terverifikasi':'Email belum diverifikasi' ?></span></div>
+    </section>
+    <nav class="menu-kartu" aria-label="Pengaturan akun">
+        <?php if($profile['role']==='wisatawan'): ?><a class="item-menu" href="/preferensi"><img src="/assets/img/ikon-filter.svg" width="24" height="24" alt=""><span>Preferensi rekomendasi</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><a class="item-menu" href="/ulasan-saya"><img src="/assets/img/ikon-bintang.svg" width="24" height="24" alt=""><span>Ulasan saya</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><a class="item-menu" href="/profil/edit"><img src="/assets/img/lucide-user-round.svg" width="24" height="24" alt=""><span>Edit profil</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><?php elseif($profile['role']==='pengelola'): ?><a class="item-menu" href="/pengelola/listing"><img src="/assets/img/ikon-menu-listing.svg" width="24" height="24" alt=""><span>Kelola listing</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><a class="item-menu" href="/profil/edit"><img src="/assets/img/lucide-user-round.svg" width="24" height="24" alt=""><span>Edit profil</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><?php else: ?><a class="item-menu" href="/admin"><img src="/assets/img/ikon-nav-beranda.svg" width="24" height="24" alt=""><span>Dasbor admin</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><a class="item-menu" href="/profil/edit"><img src="/assets/img/lucide-user-round.svg" width="24" height="24" alt=""><span>Edit profil</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a><?php endif; ?>
+        <a class="item-menu" href="/notifikasi"><img src="/assets/img/ikon-info.svg" width="24" height="24" alt=""><span>Notifikasi</span><img src="/assets/img/ikon-chevron.svg" width="24" height="24" alt=""></a>
+    </nav>
+    <form method="post" action="/keluar"><?= Csrf::field() ?><button class="button secondary" type="submit">Keluar dari akun</button></form>
+</main>
+<?php require BASE_PATH.'/views/components/footer.php'; ?>

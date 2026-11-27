@@ -1,0 +1,12 @@
+.env
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/listing/
+/public/uploads/listing/*
+!/public/uploads/listing/*.jpg
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/private/*
+!/storage/private/.gitkeep

@@ -1,0 +1,1 @@
+<?php declare(strict_types=1); ?><!doctype html><html lang="id"><meta charset="utf-8"><p>Halo <?= htmlspecialchars($nama,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?>,</p><p>Konfirmasi alamat email Anda untuk mulai menggunakan UNCAL.</p><p><a href="<?= htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?>">Verifikasi email</a></p></html>

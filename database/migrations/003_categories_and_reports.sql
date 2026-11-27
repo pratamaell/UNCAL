@@ -1,0 +1,2 @@
+INSERT INTO kategori(nama_kategori) VALUES('Wisata Alam'),('Wisata Budaya'),('Kuliner'),('Kerajinan') ON CONFLICT(nama_kategori) DO NOTHING;
+CREATE TABLE IF NOT EXISTS laporan_ulasan(id_laporan BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,id_ulasan INT NOT NULL REFERENCES ulasan(id_ulasan) ON DELETE CASCADE,pelapor_id INT NOT NULL REFERENCES users(id_user) ON DELETE CASCADE,alasan TEXT NOT NULL,status VARCHAR(20) NOT NULL DEFAULT 'baru',created_at TIMESTAMPTZ NOT NULL DEFAULT now(),UNIQUE(id_ulasan,pelapor_id));

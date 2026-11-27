@@ -1,0 +1,1 @@
+<?php declare(strict_types=1); ?><!doctype html><html lang="id"><meta charset="utf-8"><p>Halo <?= htmlspecialchars($nama,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?>,</p><p>Gunakan tautan ini dalam 30 menit untuk mengatur ulang kata sandi UNCAL.</p><p><a href="<?= htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?>">Atur ulang kata sandi</a></p></html>

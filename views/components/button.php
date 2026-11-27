@@ -1,0 +1,1 @@
+<?php $variant=$variant??''; ?><a class="button <?= htmlspecialchars($variant,ENT_QUOTES,'UTF-8') ?>" href="<?= htmlspecialchars((string)$href,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?>"><?= htmlspecialchars((string)$label,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?></a>
