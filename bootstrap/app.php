@@ -20,7 +20,12 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 set_exception_handler(static function (Throwable $e) use ($config): void {
-    error_log((string)$e); http_response_code(500);
+    error_log((string)$e);
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, (string)$e . PHP_EOL);
+        exit(1);
+    }
+    http_response_code(500);
     try {
         header('Content-Type: text/html; charset=UTF-8');
         echo \App\Core\View::render('errors/500',['debugException'=>($config['debug']??false)?$e:null]);

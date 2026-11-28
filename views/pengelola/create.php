@@ -1,12 +1,12 @@
 <?php
 use App\Core\Csrf;use App\Core\View;use App\Services\FasilitasListing;use App\Services\JamOperasional;
-$e=View::escape(...);$title='Daftarkan tempat';$categoryLabels=['Wisata Alam'=>'Alam','Kerajinan'=>'Buatan','Wisata Budaya'=>'Religi/Budaya','Kuliner'=>'Kuliner Khas'];
+$e=View::escape(...);$adminMode=$adminMode??false;$formAction=$formAction??'/pengelola/listing/baru';$title=$adminMode?'Tambah listing':'Daftarkan tempat';$categoryLabels=['Wisata Alam'=>'Alam','Kerajinan'=>'Buatan','Wisata Budaya'=>'Religi/Budaya','Kuliner'=>'Kuliner Khas'];
 require BASE_PATH.'/views/components/header.php';
 ?>
 <main class="wrap content manager-form-page">
-    <div class="manager-form-back"><a href="/pengelola/listing" data-smart-back>‹ <span>Kembali ke Listing saya</span></a></div>
-    <section class="manager-form-intro"><p class="eyebrow">RUANG PENGELOLA</p><h1>Daftarkan tempat baru</h1><p>Isi informasi yang membantu wisatawan mengenali tempatmu. Listing akan ditinjau admin sebelum tayang.</p></section>
-    <form class="manager-edit-form manager-create-form" method="post" enctype="multipart/form-data" action="/pengelola/listing/baru" data-manager-listing-form>
+    <div class="manager-form-back"><a href="<?= $adminMode?'/admin/listing':'/pengelola/listing' ?>" data-smart-back>‹ <span><?= $adminMode?'Kembali ke katalog':'Kembali ke Listing saya' ?></span></a></div>
+    <section class="manager-form-intro"><p class="eyebrow"><?= $adminMode?'RUANG ADMIN':'RUANG PENGELOLA' ?></p><h1><?= $adminMode?'Tambah listing katalog':'Daftarkan tempat baru' ?></h1><p><?= $adminMode?'Masukkan informasi tempat yang telah dikonfirmasi. Listing tetap menunggu verifikasi sebelum tampil.':'Isi informasi yang membantu wisatawan mengenali tempatmu. Listing akan ditinjau admin sebelum tayang.' ?></p></section>
+    <form class="manager-edit-form manager-create-form" method="post" enctype="multipart/form-data" action="<?= $e($formAction) ?>" data-manager-listing-form>
         <?= Csrf::field() ?>
         <section class="manager-form-section"><div class="manager-form-section-heading"><span>01</span><div><h2>Profil tempat</h2><p>Nama dan kategori akan ditampilkan di katalog.</p></div></div>
             <fieldset class="manager-type-field"><legend>Jenis listing</legend><div><label><input type="radio" name="jenis" value="wisata" data-listing-type checked><span><img src="/assets/img/ikon-alam.svg" alt="">Tempat wisata</span></label><label><input type="radio" name="jenis" value="umkm" data-listing-type><span><img src="/assets/img/ikon-kuliner.svg" alt="">Usaha lokal / UMKM</span></label></div></fieldset>
@@ -18,6 +18,7 @@ require BASE_PATH.'/views/components/header.php';
         <section class="manager-form-section"><div class="manager-form-section-heading"><span>02</span><div><h2>Lokasi dan kontak</h2><p>Bantu pengunjung menemukan tempat yang tepat.</p></div></div>
             <div class="field"><label for="alamat">Alamat lengkap</label><textarea id="alamat" name="alamat" rows="2" maxlength="500" placeholder="Nama jalan, nomor, atau patokan lokasi" required></textarea></div>
             <div class="field"><label for="kecamatan">Kecamatan</label><input id="kecamatan" name="kecamatan" maxlength="100" placeholder="Contoh: Bogor Selatan" required></div>
+            <div class="split"><div class="field"><label for="latitude">Latitude <small class="help">Wajib sebelum listing dapat diterbitkan.</small></label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" placeholder="-6.5950"></div><div class="field"><label for="longitude">Longitude <small class="help">Wajib sebelum listing dapat diterbitkan.</small></label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" placeholder="106.8167"></div></div>
             <div class="field umkm-only" hidden><label for="kontak">Kontak usaha</label><input id="kontak" name="kontak" type="tel" maxlength="30" placeholder="Nomor usaha yang boleh dihubungi"></div>
             <div class="field wisata-only"><label for="telepon">Kontak tempat <small class="help">Opsional</small></label><input id="telepon" name="telepon" type="tel" maxlength="30" placeholder="Nomor tempat yang boleh dihubungi"></div>
         </section>

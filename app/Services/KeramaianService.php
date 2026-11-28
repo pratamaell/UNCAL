@@ -21,7 +21,7 @@ final class KeramaianService
         if(!in_array($type,['wisata','umkm'],true))return [];
         $table=$type==='wisata'?'tempat_wisata':'umkm';$pk=$type==='wisata'?'id_wisata':'id_umkm';$name=$type==='wisata'?'nama':'nama_usaha';
         $crowd=$type==='wisata' ? "AND (crowd_status<>'padat' OR crowd_updated_at IS NULL OR crowd_updated_at<now()-interval '24 hours')" : '';
-        $q=Database::connection()->prepare("SELECT {$pk} id,{$name} nama,alamat,kecamatan FROM {$table} WHERE id_kategori=:category AND {$pk}<>:id AND status_verifikasi='terverifikasi' {$crowd} ORDER BY created_at DESC LIMIT 3");
+        $q=Database::connection()->prepare("SELECT {$pk} id,{$name} nama,alamat,kecamatan FROM {$table} WHERE id_kategori=:category AND {$pk}<>:id AND status_verifikasi='terverifikasi' AND archived_at IS NULL {$crowd} ORDER BY created_at DESC LIMIT 3");
         $q->execute(['category'=>$categoryId,'id'=>$excludeId]);return $q->fetchAll();
     }
 
@@ -31,7 +31,7 @@ final class KeramaianService
         if(!in_array($status,['sepi','normal','padat'],true))throw new ValidationException(['status'=>'Pilih status Sepi, Normal, atau Padat.']);
         $db=Database::connection();$db->beginTransaction();
         try{
-            $sql="UPDATE tempat_wisata SET crowd_status=:status,crowd_updated_at=now() WHERE id_wisata=:id AND status_verifikasi='terverifikasi'";
+            $sql="UPDATE tempat_wisata SET crowd_status=:status,crowd_updated_at=now() WHERE id_wisata=:id AND status_verifikasi='terverifikasi' AND archived_at IS NULL";
             $params=['status'=>$status,'id'=>$id];
             if(!$admin){$sql.=' AND owner_user_id=:owner';$params['owner']=$userId;}
             $q=$db->prepare($sql);$q->execute($params);

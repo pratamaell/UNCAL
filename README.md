@@ -1,10 +1,10 @@
 # UNCAL — UMKM Navigator Culinary and Local Tourism
 
-UNCAL adalah aplikasi mobile-first untuk menemukan wisata lokal dan usaha warga. Aplikasi memakai PHP 8.2+ Native, PostgreSQL, MVC, dan Service Layer tanpa Laravel atau Composer.
+UNCAL adalah aplikasi mobile-first untuk menemukan wisata lokal dan usaha warga. Aplikasi memakai PHP Native 8.1+, PostgreSQL, MVC, dan Service Layer tanpa Laravel atau Composer. Untuk deployment publik, gunakan PHP 8.2+ bila tersedia.
 
 ## Kebutuhan
 
-- PHP 8.2+ dengan ekstensi `pdo_pgsql`, `mbstring`, `fileinfo`, dan `openssl`.
+- PHP 8.1+ dengan ekstensi `pdo_pgsql`, `mbstring`, `fileinfo`, dan `openssl`.
 - PostgreSQL 14+.
 - Apache `mod_rewrite` untuk deployment; document root harus diarahkan ke `public/`.
 
@@ -13,6 +13,7 @@ UNCAL adalah aplikasi mobile-first untuk menemukan wisata lokal dan usaha warga.
 1. Salin `.env.example` menjadi `.env`, buat `APP_KEY` acak yang panjang, lalu isi kredensial PostgreSQL, domain HTTPS, dan SMTP.
 2. Buat database: `php database/create_database.php` (user PostgreSQL harus punya hak membuat database).
 3. Jalankan `php database/migrate.php` untuk membuat skema dan kategori awal.
+   Migrations `009_admin_listing_archive.sql` dan `010_umkm_coordinates.sql` menambahkan arsip listing serta koordinat untuk listing UMKM. Jalankan ulang perintah migrate setelah mengambil pembaruan ini.
 4. Buat admin pertama dengan `php database/create_admin.php`; seed contoh tempat dengan `php database/seed.php`.
 5. Jalankan server lokal: `php -S 127.0.0.1:8000 -t public public/index.php`.
 6. Buka `http://127.0.0.1:8000`.
@@ -43,7 +44,7 @@ Baca batas yang terbaru di [Render Free](https://render.com/docs/free), [Supabas
 
 1. Akun GitHub dan repository **private** untuk kode UNCAL.
 2. Akun Render dan Supabase.
-3. PHP 8.2+ CLI lokal dengan `pdo_pgsql`, `mbstring`, `fileinfo`, dan PostgreSQL client (`psql` opsional).
+3. PHP 8.1+ CLI lokal dengan `pdo_pgsql`, `mbstring`, `fileinfo`, dan PostgreSQL client (`psql` opsional). Deployment publik disarankan memakai PHP 8.2+.
 4. SMTP dari penyedia email untuk verifikasi akun dan reset password. Gunakan kredensial SMTP khusus aplikasi, bukan password akun email pribadi.
 5. (Opsional) Domain sendiri. Untuk percobaan, gunakan URL `*.onrender.com` dahulu.
 
@@ -169,6 +170,8 @@ Vercel dapat menjalankan PHP melalui runtime komunitas, tetapi bukan runtime PHP
 - Jelajah listing terverifikasi dengan pencarian dan filter jenis, kategori, kecamatan, dan batas budget.
 - Halaman detail, rating dan ulasan dengan satu ulasan per pengguna per tempat, pelaporan ulasan, favorit, serta tautan rute Google Maps.
 - Pembuatan listing oleh pengelola dan antrean persetujuan admin.
+- Admin dapat mengelola nama kategori, meninjau katalog dan detail listing, serta mengarsipkan/memulihkan listing. Kategori yang sudah dipakai listing tidak dapat dihapus.
+- Laporan agregat memuat sebaran listing per kecamatan, tren ulasan terbit dan kunjungan selama enam bulan, kategori, serta listing populer; laporan dapat diekspor sebagai CSV.
 - Preferensi kategori/budget/lokasi dan pemeringkatan rekomendasi (+40 kategori, +30 budget, +20 kecamatan, +10 rating minimal 4).
 - Status keramaian dengan batas kesegaran 24 jam, maksimal tiga alternatif saat tempat berstatus Padat, dan penghitung Dilihat/Rute dibuka yang mengabaikan bot, pemilik, admin, serta deduplikasi Dilihat 30 menit per sesi.
 - Kriteria ekowisata dihitung oleh PostgreSQL; label hanya terbit jika kelima kriteria bernilai benar.
@@ -181,13 +184,25 @@ Vercel dapat menjalankan PHP melalui runtime komunitas, tetapi bukan runtime PHP
 - Jalankan `php database/seed.php` untuk menambahkan contoh tempat serta foto dari `public/uploads/listing/`. Seed aman dijalankan ulang dan tidak menghapus data pengguna.
 - Navigasi beradaptasi dengan lebar layar: bilah bawah pada ponsel, rail yang bisa diperlebar di tablet, dan sidebar terbuka yang dapat diciutkan di laptop. Preferensi collapse disimpan di browser.
 - Jelajah menyediakan filter melalui bottom sheet agar form tetap mudah dipakai di layar ponsel.
-- Dasbor admin merangkum katalog dan memisahkan antrean listing, ulasan, revisi, serta laporan.
-- Ruang pengelola hanya menampilkan listing yang sudah ditautkan ke akun tersebut, beserta statistik, pengelolaan operasional/produk, dan pembaruan info keramaian. Listing baru otomatis ditautkan ke akun pembuatnya dan menunggu persetujuan admin sebelum diterbitkan. Untuk listing katalog yang sudah ada, pengelola dapat meminta akses; admin memverifikasi permintaan sebelum menautkan listing ke akun. Ini tidak memindahkan hak milik usaha.
+- Dasbor admin merangkum katalog dan memisahkan antrean listing, ulasan lama yang masih menunggu moderasi, revisi, permintaan akses, serta laporan. Ulasan baru yang lolos blocklist langsung tayang; kata yang terblokir ditolak saat dikirim.
+- Ruang pengelola hanya menampilkan listing yang sudah ditautkan ke akun tersebut, beserta statistik, pengelolaan operasional/produk, dan pembaruan info keramaian. Listing baru otomatis ditautkan ke akun pembuatnya dan menunggu persetujuan admin sebelum diterbitkan. Untuk listing katalog yang sudah ada, pengelola dapat meminta akses dengan mengunggah foto bukti lokasi dan kontak aktif; admin memverifikasi permintaan sebelum menautkan listing ke akun. Ini tidak memindahkan hak milik usaha.
+- Aksi tulis wisatawan (favorit, ulasan, dan laporan) serta onboarding memerlukan email terverifikasi. Membaca katalog dan detail tetap terbuka.
+- Admin hanya dapat menerbitkan listing yang memiliki koordinat latitude/longitude dan minimal satu foto. Aksi hapus admin adalah arsip yang dapat dipulihkan, untuk menjaga ulasan dan jejak data.
 - Jalankan `php database/migrate.php` agar seluruh migrasi fitur pengelola diterapkan.
+
+### Batasan integrasi
+
+- Notifikasi badge diperbarui dengan polling saat aplikasi terbuka (bukan push notification/WebSocket).
+- Email SMTP dan Google OAuth memerlukan kredensial serta callback URL dari penyedia masing-masing; keberhasilan pengiriman/login harus diuji pada domain publik.
+- Admin dapat membuat dan mengubah informasi listing katalog secara langsung; tindakan tersebut dicatat di riwayat keputusan. Listing yang dibuat admin tidak otomatis ditautkan ke akun pengelola.
 
 ## Email
 
 Default `MAIL_DRIVER=log` menulis tautan verifikasi ke `storage/logs/mail.log`. Untuk SMTP, atur `MAIL_DRIVER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` (`tls` atau `ssl`), username, password, dan alamat pengirim di `.env`.
+
+## Mode maintenance
+
+Set `MAINTENANCE_MODE=true` di `.env` lokal atau environment variables hosting untuk menampilkan halaman maintenance UNCAL dan mengirim status HTTP 503. Set kembali ke `false` setelah pemeliharaan selesai. Asset statis tetap dapat dimuat agar ilustrasi dan gaya halaman tampil. Route `/maintenance` juga tersedia untuk melihat desain saat mode sedang nonaktif.
 
 ## Sebelum dibuka untuk umum
 

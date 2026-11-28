@@ -26,8 +26,8 @@ final class AdminController extends Controller
         $reports=$db->query("SELECT l.id_laporan,l.id_ulasan,l.alasan,u.nama pelapor,r.rating,r.komentar,COALESCE(w.nama,m.nama_usaha) target FROM laporan_ulasan l JOIN users u ON u.id_user=l.pelapor_id JOIN ulasan r ON r.id_ulasan=l.id_ulasan LEFT JOIN tempat_wisata w ON w.id_wisata=r.id_wisata LEFT JOIN umkm m ON m.id_umkm=r.id_umkm WHERE l.status='baru' ORDER BY l.created_at")->fetchAll();
         $listingReports=$db->query("SELECT l.id_laporan,l.jenis,l.target_id,l.kategori,l.keterangan,l.created_at,u.nama pelapor,COALESCE(w.nama,m.nama_usaha,'Listing tidak tersedia') target,COALESCE(w.owner_user_id,m.owner_user_id) owner_user_id FROM laporan_listing l JOIN users u ON u.id_user=l.pelapor_id LEFT JOIN tempat_wisata w ON l.jenis='wisata' AND w.id_wisata=l.target_id LEFT JOIN umkm m ON l.jenis='umkm' AND m.id_umkm=l.target_id WHERE l.status='baru' ORDER BY l.created_at")->fetchAll();
         $stats=[
-            'wisata'=>(int)$db->query("SELECT count(*) FROM tempat_wisata WHERE status_verifikasi='terverifikasi'")->fetchColumn(),
-            'umkm'=>(int)$db->query("SELECT count(*) FROM umkm WHERE status_verifikasi='terverifikasi'")->fetchColumn(),
+            'wisata'=>(int)$db->query("SELECT count(*) FROM tempat_wisata WHERE status_verifikasi='terverifikasi' AND archived_at IS NULL")->fetchColumn(),
+            'umkm'=>(int)$db->query("SELECT count(*) FROM umkm WHERE status_verifikasi='terverifikasi' AND archived_at IS NULL")->fetchColumn(),
             'pengguna'=>(int)$db->query("SELECT count(*) FROM users WHERE role IN ('wisatawan','pengelola')")->fetchColumn(),
             'antrean'=>count($items)+count($reviews)+count($accessRequests)+count($revisions)+count($reports)+count($listingReports),
         ];
@@ -38,8 +38,8 @@ final class AdminController extends Controller
     {
         $db=Database::connection();
         $counts=$db->query("SELECT
-            (SELECT count(*) FROM tempat_wisata WHERE status_verifikasi='terverifikasi') AS wisata,
-            (SELECT count(*) FROM umkm WHERE status_verifikasi='terverifikasi') AS umkm,
+            (SELECT count(*) FROM tempat_wisata WHERE status_verifikasi='terverifikasi' AND archived_at IS NULL) AS wisata,
+            (SELECT count(*) FROM umkm WHERE status_verifikasi='terverifikasi' AND archived_at IS NULL) AS umkm,
             (SELECT count(*) FROM users WHERE role IN ('wisatawan','pengelola')) AS pengguna,
             ((SELECT count(*) FROM tempat_wisata WHERE status_verifikasi='pending')+(SELECT count(*) FROM umkm WHERE status_verifikasi='pending')) AS listing_pending,
             (SELECT count(*) FROM ulasan WHERE status='menunggu_review') AS reviews_pending,
@@ -69,8 +69,23 @@ final class AdminController extends Controller
 
     public function toggleBlocklist(Request $request,string $id): \App\Core\Response
     {
-        $db=Database::connection();$db->beginTransaction();try{$q=$db->prepare('SELECT kata,aktif FROM blocklist_keyword WHERE id_keyword=:id FOR UPDATE');$q->execute(['id'=>(int)$id]);$keyword=$q->fetch();if(!$keyword)throw new NotFoundException('Kata tidak ditemukan.');$active=!\App\Core\View::toBool($keyword['aktif']);$db->prepare('UPDATE blocklist_keyword SET aktif=:active WHERE id_keyword=:id')->execute(['active'=>$active,'id'=>(int)$id]);(new AdminAuditService())->record($db,(int)Auth::id(),'blocklist_diubah','blocklist_keyword',(int)$id,(string)$keyword['kata'],$active?'aktif':'nonaktif',null);$db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+        $db=Database::connection();$db->beginTransaction();try{$q=$db->prepare('SELECT kata,aktif FROM blocklist_keyword WHERE id_keyword=:id FOR UPDATE');$q->execute(['id'=>(int)$id]);$keyword=$q->fetch();if(!$keyword)throw new NotFoundException('Kata tidak ditemukan.');$active=!\App\Core\View::toBool($keyword['aktif']);$update=$db->prepare('UPDATE blocklist_keyword SET aktif=:active WHERE id_keyword=:id');$update->bindValue(':active',$active?'true':'false',\PDO::PARAM_STR);$update->bindValue(':id',(int)$id,\PDO::PARAM_INT);$update->execute();(new AdminAuditService())->record($db,(int)Auth::id(),'blocklist_diubah','blocklist_keyword',(int)$id,(string)$keyword['kata'],$active?'aktif':'nonaktif',null);$db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
         Session::flash('success','Status kata moderasi diperbarui.');return $this->redirect('/admin/blocklist');
+    }
+
+    public function deleteBlocklist(Request $request,string $id): \App\Core\Response
+    {
+        $db=Database::connection();$db->beginTransaction();
+        try{
+            $q=$db->prepare('SELECT kata FROM blocklist_keyword WHERE id_keyword=:id FOR UPDATE');
+            $q->execute(['id'=>(int)$id]);$keyword=$q->fetch();
+            if(!$keyword)throw new NotFoundException('Kata tidak ditemukan.');
+            $db->prepare('DELETE FROM blocklist_keyword WHERE id_keyword=:id')->execute(['id'=>(int)$id]);
+            (new AdminAuditService())->record($db,(int)Auth::id(),'blocklist_dihapus','blocklist_keyword',(int)$id,(string)$keyword['kata'],'dihapus',null);
+            $db->commit();
+        }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+        Session::flash('success','Kata berhasil dihapus dari daftar moderasi.');
+        return $this->redirect('/admin/blocklist');
     }
 
     public function verify(Request $request,string $type,string $id): \App\Core\Response
@@ -78,7 +93,7 @@ final class AdminController extends Controller
         $status=$request->input('status');
         if(!in_array($status,['terverifikasi','ditolak'],true))throw new ValidationException(['status'=>'Status verifikasi tidak valid.']);
         $reason=$status==='ditolak'?$this->requiredReason($request):$this->optionalReason($request);$db=Database::connection();$db->beginTransaction();
-        try{$table=$type==='wisata'?'tempat_wisata':($type==='umkm'?'umkm':null);$pk=$type==='wisata'?'id_wisata':'id_umkm';$nameColumn=$type==='wisata'?'nama':'nama_usaha';if(!$table)throw new NotFoundException();$q=$db->prepare("SELECT {$nameColumn} target_nama,owner_user_id FROM {$table} WHERE {$pk}=:id AND status_verifikasi='pending' FOR UPDATE");$q->execute(['id'=>(int)$id]);$listing=$q->fetch();if(!$listing)throw new NotFoundException('Listing tidak ditemukan atau sudah ditinjau.');$adminId=$this->adminId();(new Listing())->verify($type,(int)$id,$adminId,$status);(new AdminAuditService())->record($db,(int)Auth::id(),'listing',$type,(int)$id,(string)$listing['target_nama'],$status,$reason);$db->commit();}
+        try{$table=$type==='wisata'?'tempat_wisata':($type==='umkm'?'umkm':null);$pk=$type==='wisata'?'id_wisata':'id_umkm';$nameColumn=$type==='wisata'?'nama':'nama_usaha';if(!$table)throw new NotFoundException();$q=$db->prepare("SELECT {$nameColumn} target_nama,owner_user_id,latitude,longitude FROM {$table} WHERE {$pk}=:id AND status_verifikasi='pending' AND archived_at IS NULL FOR UPDATE");$q->execute(['id'=>(int)$id]);$listing=$q->fetch();if(!$listing)throw new NotFoundException('Listing tidak ditemukan, sudah ditinjau, atau sudah diarsipkan.');if($status==='terverifikasi'){$photo=$db->prepare('SELECT 1 FROM listing_foto WHERE jenis=:type AND target_id=:id LIMIT 1');$photo->execute(['type'=>$type,'id'=>(int)$id]);if($listing['latitude']===null||$listing['longitude']===null||!$photo->fetchColumn())throw new ValidationException(['listing'=>'Listing belum dapat diterbitkan. Pastikan koordinat latitude/longitude dan minimal satu foto sudah tersedia.']);}$adminId=$this->adminId();(new Listing())->verify($type,(int)$id,$adminId,$status);(new AdminAuditService())->record($db,(int)Auth::id(),'listing',$type,(int)$id,(string)$listing['target_nama'],$status,$reason);$db->commit();}
         catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
         if($listing['owner_user_id'])(new NotifikasiService())->send((int)$listing['owner_user_id'],'klaim',$status==='terverifikasi'?'Listing diterbitkan':'Listing ditolak',$status==='terverifikasi'?'Listing Anda telah tampil di UNCAL.':'Listing Anda belum dapat diterbitkan. Alasan: '.$reason);
         Session::flash('success',$status==='terverifikasi'?'Listing diterbitkan.':'Listing ditolak.');return $this->redirect('/admin');

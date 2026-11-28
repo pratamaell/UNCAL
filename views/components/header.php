@@ -8,11 +8,12 @@ $title=$title??'UNCAL';
 $success=Session::pullFlash('success');
 $error=Session::pullFlash('error');
 $role=Auth::role();
+$unreadNotifications=Auth::check()?(new \App\Services\NotifikasiService())->unreadCount((int)Auth::id()):0;
 $requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
 $isOnboarding=$requestPath==='/onboarding';
 $showNavigation=!$isOnboarding&&!in_array($requestPath,['/masuk','/daftar','/lupa-sandi','/atur-sandi'],true);
 $navItems=$role==='admin'
-    ?[['Dasbor','/admin','lucide-house.svg'],['Katalog','/admin/listing','ikon-menu-listing.svg'],['Moderasi kata','/admin/blocklist','ikon-menu-blocklist.svg'],['Laporan','/admin/laporan-agregat','ikon-menu-laporan.svg'],['Profil','/profil','lucide-user-round.svg']]
+    ?[['Dasbor','/admin','lucide-house.svg'],['Katalog','/admin/listing','ikon-menu-listing.svg'],['Kategori','/admin/kategori','lucide-tags.svg'],['Moderasi kata','/admin/blocklist','ikon-menu-blocklist.svg'],['Laporan','/admin/laporan-agregat','ikon-menu-laporan.svg'],['Profil','/profil','lucide-user-round.svg']]
     :($role==='pengelola'
         ?[['Dasbor','/pengelola','lucide-house.svg'],['Listing Saya','/pengelola/listing','ikon-menu-listing.svg'],['Akses listing','/pengelola/akses-listing','lucide-key-round.svg'],['Profil','/profil','lucide-user-round.svg']]
         :($role==='wisatawan'
@@ -35,6 +36,7 @@ $activeFor=static fn(string $href):bool=>($requestPath===$href)||(!in_array($hre
     <link rel="stylesheet" href="/assets/css/uncal-reference.css">
     <link rel="stylesheet" href="/assets/css/uncal-compat.css">
     <script defer src="/assets/js/app.js"></script>
+    <script defer src="/assets/js/notifications.js"></script>
 </head>
 <body class="uncal-app<?= in_array($role,['admin','pengelola'],true)?' uncal-'.$role:'' ?><?= in_array($requestPath,['/masuk','/daftar','/lupa-sandi','/atur-sandi'],true)?' uncal-auth':'' ?><?= $requestPath==='/jelajah'?' uncal-browse':'' ?><?= $isOnboarding?' uncal-onboarding':'' ?>">
 <div class="app-shell">
@@ -59,7 +61,7 @@ $activeFor=static fn(string $href):bool=>($requestPath===$href)||(!in_array($hre
                 <div class="topbar-page-title"><?= $e($title) ?></div>
                 <div class="topbar-actions">
                     <?php if(Auth::check()): ?>
-                        <a class="topbar-icon" href="/notifikasi" aria-label="Buka notifikasi"><img src="/assets/img/lucide-bell.svg" alt=""></a>
+                        <a class="topbar-icon<?= $unreadNotifications>0?' has-unread':'' ?>" href="/notifikasi" data-notification-bell data-count-url="/notifikasi/belum-dibaca" aria-label="Notifikasi<?= $unreadNotifications>0?', '.$unreadNotifications.' belum dibaca':'' ?>" title="<?= $unreadNotifications>0?$unreadNotifications.' notifikasi belum dibaca':'Notifikasi' ?>"><img src="/assets/img/lucide-bell.svg" alt=""><span class="notification-count" data-notification-count aria-hidden="true"<?= $unreadNotifications>0?'':' hidden' ?>><?= $unreadNotifications>99?'99+':$unreadNotifications ?></span></a>
                         <a class="topbar-account" href="/profil"><?= $e(Session::get('nama','Akun')) ?></a>
                     <?php else: ?><a class="topbar-signin" href="/masuk">Masuk</a><a class="topbar-register" href="/daftar">Daftar</a><?php endif; ?>
                 </div>

@@ -9,6 +9,10 @@ final class App
 {
     public function run(Request $request):void
     {
+        if (filter_var(Env::get('MAINTENANCE_MODE', 'false'), FILTER_VALIDATE_BOOL)) {
+            Response::html(View::render('maintenance'), 503)->send();
+            return;
+        }
         $router=new Router();foreach(['web.php','pengelola.php','admin.php'] as $file){$path=BASE_PATH.'/routes/'.$file;if(is_file($path))(require $path)($router);}
         try { $router->dispatch($request)->send(); }
         catch (BadRequestException $e) { Response::html(View::render('errors/400'), 400)->send(); }

@@ -14,7 +14,7 @@ final class HomeController extends Controller
  }
  public function review(Request $r,string $type,string $id):\App\Core\Response
  {
-  $d=$r->input();(new Validator($d))->required('rating','Rating')->oneOf('rating',['1','2','3','4','5',1,2,3,4,5],'Rating')->required('komentar','Ulasan')->max('komentar',2000,'Ulasan')->throwIfInvalid();$model=new Listing();if(!$model->find($type,(int)$id))throw new \App\Core\Exceptions\NotFoundException();if($model->hasReview($type,(int)$id,(int)Auth::id())){Session::flash('error','Anda sudah mengulas tempat ini.');return$this->redirect("/tempat/{$type}/{$id}");}$check=(new ModerasiService())->reviewText((string)$d['komentar']);if(!$check['approved']){Session::flash('error','Ulasan perlu diperbaiki sebelum dikirim.');return$this->redirect("/tempat/{$type}/{$id}");}$model->addReview($type,(int)$id,(int)Auth::id(),(int)$d['rating'],trim($d['komentar']));Session::flash('success','Ulasan Anda terkirim dan menunggu moderasi.');return$this->redirect("/tempat/{$type}/{$id}");
+  $d=$r->input();(new Validator($d))->required('rating','Rating')->oneOf('rating',['1','2','3','4','5',1,2,3,4,5],'Rating')->required('komentar','Ulasan')->max('komentar',2000,'Ulasan')->throwIfInvalid();$model=new Listing();if(!$model->find($type,(int)$id))throw new \App\Core\Exceptions\NotFoundException();if($model->hasReview($type,(int)$id,(int)Auth::id())){Session::flash('error','Anda sudah mengulas tempat ini.');return$this->redirect("/tempat/{$type}/{$id}");}$comment=trim((string)$d['komentar']);if($comment==='')throw new \App\Core\Exceptions\ValidationException(['komentar'=>'Ulasan wajib diisi.']);$check=(new ModerasiService())->reviewText($comment);if(!$check['approved']){Session::flash('error','Ulasan mengandung kata yang tidak diizinkan. Silakan perbaiki sebelum mengirim.');return$this->redirect("/tempat/{$type}/{$id}");}$model->addReview($type,(int)$id,(int)Auth::id(),(int)$d['rating'],$comment);Session::flash('success','Ulasan lolos pemeriksaan dan langsung ditayangkan.');return$this->redirect("/tempat/{$type}/{$id}");
  }
  public function myReviews(Request $r):\App\Core\Response
  {
@@ -26,12 +26,11 @@ final class HomeController extends Controller
  {
   $data=$r->input();(new Validator($data))->required('rating','Rating')->oneOf('rating',['1','2','3','4','5',1,2,3,4,5],'Rating')->required('komentar','Ulasan')->max('komentar',2000,'Ulasan')->throwIfInvalid();
   $comment=trim((string)$data['komentar']);if($comment==='')throw new \App\Core\Exceptions\ValidationException(['komentar'=>'Ulasan wajib diisi.']);
-  if(!(new ModerasiService())->reviewText($comment)['approved']){Session::flash('error','Ulasan perlu diperbaiki sebelum dikirim kembali.');return$this->redirect('/ulasan-saya');}
-  $q=Database::connection()->prepare("UPDATE ulasan SET rating=:rating,komentar=:komentar,status='menunggu_review',updated_at=now() WHERE id_ulasan=:id AND id_user=:user");
+  if(!(new ModerasiService())->reviewText($comment)['approved']){Session::flash('error','Ulasan mengandung kata yang tidak diizinkan. Silakan perbaiki sebelum dikirim kembali.');return$this->redirect('/ulasan-saya');}
+  $q=Database::connection()->prepare("UPDATE ulasan SET rating=:rating,komentar=:komentar,status='terverifikasi',updated_at=now() WHERE id_ulasan=:id AND id_user=:user");
   $q->execute(['rating'=>(int)$data['rating'],'komentar'=>$comment,'id'=>(int)$reviewId,'user'=>Auth::id()]);
   if($q->rowCount()!==1)throw new \App\Core\Exceptions\NotFoundException('Ulasan tidak ditemukan.');
-  (new NotifikasiService())->sendToRole('admin','ulasan','Ulasan diperbarui menunggu moderasi','Ada ulasan yang diperbarui dan perlu ditinjau.');
-  Session::flash('success','Ulasan diperbarui dan dikirim kembali untuk moderasi.');return$this->redirect('/ulasan-saya');
+  Session::flash('success','Ulasan diperbarui, lolos pemeriksaan, dan langsung ditayangkan.');return$this->redirect('/ulasan-saya');
  }
  public function deleteMyReview(Request $r,string $reviewId):\App\Core\Response
  {
@@ -73,5 +72,6 @@ final class HomeController extends Controller
  public function savePreferences(Request $r):\App\Core\Response{(new PreferensiService())->save((int)Auth::id(),$r->input());Session::flash('success','Preferensi rekomendasi tersimpan.');return$this->redirect('/preferensi');}
  public function reportReview(Request $r,string $reviewId):\App\Core\Response{$reason=trim((string)$r->input('alasan',''));if($reason==='')throw new \App\Core\Exceptions\ValidationException(['alasan'=>'Alasan laporan wajib diisi.']);$q=Database::connection()->prepare('INSERT INTO laporan_ulasan(id_ulasan,pelapor_id,alasan) VALUES(:review,:user,:reason) ON CONFLICT(id_ulasan,pelapor_id) DO NOTHING');$q->execute(['review'=>(int)$reviewId,'user'=>Auth::id(),'reason'=>$reason]);Session::flash('success','Laporan ulasan terkirim untuk ditinjau.');return$this->redirect('/jelajah');}
  public function notifications(Request $r):\App\Core\Response{$tab=(string)$r->query('tab','');if(!in_array($tab,['','klaim','ulasan','event'],true))$tab='';return$this->view('wisatawan/notifications',['items'=>(new NotifikasiService())->forUser((int)Auth::id(),$tab),'tab'=>$tab]);}
+ public function unreadNotificationCount(Request $r):\App\Core\Response{return$this->json(['count'=>(new NotifikasiService())->unreadCount((int)Auth::id())]);}
  public function readNotification(Request $r,string $id):\App\Core\Response{(new NotifikasiService())->markRead((int)Auth::id(),(int)$id);return$this->redirect('/notifikasi');}
 }

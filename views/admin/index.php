@@ -16,6 +16,7 @@ require BASE_PATH.'/views/components/header.php';
         </div>
         <div class="dashboard-actions">
             <a class="button secondary" href="/admin/listing"><img src="/assets/img/ikon-menu-listing.svg" alt="">Pantau katalog</a>
+            <a class="button secondary" href="/admin/kategori"><img src="/assets/img/ikon-menu-listing.svg" alt="">Kelola kategori</a>
             <a class="button secondary" href="/admin/laporan-agregat"><img src="/assets/img/ikon-menu-laporan.svg" alt="">Laporan agregat</a>
             <a class="button secondary" href="/admin/riwayat"><img src="/assets/img/ikon-menu-laporan.svg" alt="">Riwayat keputusan</a>
             <a class="button" href="/admin/blocklist"><img src="/assets/img/ikon-menu-blocklist.svg" alt="">Moderasi kata</a>

@@ -1,0 +1,19 @@
+<?php use App\Core\Csrf;use App\Core\View;$e=View::escape(...);$title='Edit listing';require BASE_PATH.'/views/components/header.php';$name=$type==='wisata'?($item['nama']??''):($item['nama_usaha']??''); ?>
+<main class="wrap content admin-page admin-listing-edit-page">
+    <a class="admin-detail-back" href="/admin/listing/<?= $e($type) ?>/<?= (int)$id ?>">← Kembali ke detail</a>
+    <section class="section-head"><div><p class="eyebrow">RUANG ADMIN · KATALOG</p><h1>Edit informasi listing</h1><p class="meta">Perubahan langsung oleh admin akan tercatat di riwayat keputusan.</p></div></section>
+    <form class="panel form-stack" method="post" action="/admin/listing/<?= $e($type) ?>/<?= (int)$id ?>/edit">
+        <?= Csrf::field() ?>
+        <div class="field"><label for="nama">Nama listing</label><input id="nama" name="nama" value="<?= $e($name) ?>" maxlength="150" required></div>
+        <div class="field"><label for="kategori">Kategori</label><select id="kategori" name="id_kategori" required><?php foreach($categories as $category): ?><option value="<?= (int)$category['id_kategori'] ?>" <?= (int)$item['id_kategori']===(int)$category['id_kategori']?'selected':'' ?>><?= $e($category['nama_kategori']) ?></option><?php endforeach; ?></select></div>
+        <div class="field"><label for="deskripsi">Deskripsi</label><textarea id="deskripsi" name="deskripsi" rows="5" maxlength="4000"><?= $e($item['deskripsi']??'') ?></textarea></div>
+        <div class="field"><label for="alamat">Alamat lengkap</label><textarea id="alamat" name="alamat" rows="2" maxlength="500" required><?= $e($item['alamat']??'') ?></textarea></div>
+        <div class="field"><label for="kecamatan">Kecamatan</label><input id="kecamatan" name="kecamatan" value="<?= $e($item['kecamatan']??'') ?>" maxlength="100" required></div>
+        <div class="split"><div class="field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="<?= $e($item['latitude']??'') ?>" placeholder="-6.59"></div><div class="field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="<?= $e($item['longitude']??'') ?>" placeholder="106.80"></div></div>
+        <?php if($type==='wisata'): ?><div class="field"><label for="kontak">Kontak telepon (opsional)</label><input id="kontak" name="kontak" type="tel" maxlength="30" value="<?= $e($item['telepon']??'') ?>"></div><div class="field"><label for="harga">Harga tiket (Rp)</label><input id="harga" name="harga" type="number" min="0" step="500" value="<?= $e($item['harga_tiket']??0) ?>" required></div>
+        <?php else: ?><div class="field"><label for="kontak">Kontak usaha</label><input id="kontak" name="kontak" type="tel" maxlength="30" value="<?= $e($item['kontak']??'') ?>" required></div><div class="split"><div class="field"><label for="harga_min">Harga minimum (Rp)</label><input id="harga_min" name="harga_min" type="number" min="0" step="500" value="<?= $e($item['harga_min']??0) ?>" required></div><div class="field"><label for="harga_max">Harga maksimum (Rp)</label><input id="harga_max" name="harga_max" type="number" min="0" step="500" value="<?= $e($item['harga_max']??0) ?>" required></div></div><label class="checkrow"><input type="checkbox" name="harga_diketahui" value="1" <?= View::toBool($item['harga_diketahui']??false)?'checked':'' ?>>Harga sudah dikonfirmasi</label><?php endif; ?>
+        <p class="help">Listing terbit harus tetap memiliki koordinat lengkap dan minimal satu foto.</p>
+        <div class="actions"><a class="button secondary" href="/admin/listing/<?= $e($type) ?>/<?= (int)$id ?>">Batal</a><button type="submit">Simpan perubahan</button></div>
+    </form>
+</main>
+<?php require BASE_PATH.'/views/components/footer.php'; ?>

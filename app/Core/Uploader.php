@@ -28,9 +28,8 @@ final class Uploader
         if(!isset($file['tmp_name'])||!is_uploaded_file($file['tmp_name']))throw new RuntimeException('Berkas unggahan tidak valid.');
         if(($file['size']??0)>5*1024*1024)throw new RuntimeException('Ukuran bukti maksimal 5 MB.');
         $mime=(new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-        if(isset(self::TYPES[$mime])){if(@getimagesize($file['tmp_name'])===false)throw new RuntimeException('Format gambar bukti tidak valid.');$extension=self::TYPES[$mime];}
-        elseif($mime==='application/pdf'&&file_get_contents($file['tmp_name'],false,null,0,5)==='%PDF-')$extension='pdf';
-        else throw new RuntimeException('Bukti harus berupa JPG, PNG, WebP, atau PDF yang valid.');
+        if(!isset(self::TYPES[$mime])||@getimagesize($file['tmp_name'])===false)throw new RuntimeException('Bukti harus berupa foto JPG, PNG, atau WebP yang valid.');
+        $extension=self::TYPES[$mime];
         $target=BASE_PATH.'/storage/private/akses-listing';if(!is_dir($target)&&!mkdir($target,0750,true)&&!is_dir($target))throw new RuntimeException('Folder bukti privat tidak dapat dibuat.');
         $name=bin2hex(random_bytes(20)).'.'.$extension;if(!move_uploaded_file($file['tmp_name'],$target.'/'.$name))throw new RuntimeException('Bukti gagal disimpan.');
         return 'private://akses-listing/'.$name;

@@ -1075,6 +1075,37 @@ body.uncal-app .app-confirm-dialog[open]{animation:confirm-pop .18s ease-out}
 @media(prefers-reduced-motion:reduce){body.uncal-app .app-confirm-dialog[open]{animation:none}}
 
 /* Traveler-submitted listing information reports. */
+body.uncal-app .admin-catalog-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+body.uncal-app .admin-catalog-actions form{margin:0}
+body.uncal-app .admin-catalog-actions .button{min-height:38px;padding:0 14px;border-radius:11px;font-size:12px}
+body.uncal-app .admin-listing-detail-page{padding-bottom:56px}
+body.uncal-app .admin-detail-back{min-height:40px;margin:14px 0 2px;border-radius:12px}
+body.uncal-app .admin-detail-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.75fr);gap:18px;align-items:start}
+body.uncal-app .admin-detail-grid>.panel{padding:clamp(18px,3vw,28px);border:1px solid var(--uncal-garis-pemisah);border-radius:22px;background:#fff}
+body.uncal-app .admin-detail-grid h2{margin:0 0 15px;font-size:18px;letter-spacing:-.02em}
+body.uncal-app .admin-detail-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:28px}
+body.uncal-app .admin-detail-photos img{width:100%;height:180px;object-fit:cover;border-radius:15px;background:#f0f4f0}
+body.uncal-app .admin-detail-no-photo{display:grid;place-items:center;min-height:130px;margin-bottom:28px;border:1px dashed #cbd9cd;border-radius:15px;background:#f7faf7;color:var(--uncal-teks-keterangan);font-size:13px}
+body.uncal-app .admin-detail-facts{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin:0}
+body.uncal-app .admin-detail-facts>div{padding:13px 0;border-top:1px solid #edf1ed}
+body.uncal-app .admin-detail-facts dt,.admin-detail-stat span{color:var(--uncal-teks-keterangan);font-size:12px}
+body.uncal-app .admin-detail-facts dd{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
+body.uncal-app .admin-detail-facts .admin-detail-description{grid-column:1/-1}
+body.uncal-app .admin-detail-aside{position:sticky;top:92px}
+body.uncal-app .admin-detail-stat{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #edf1ed}
+body.uncal-app .admin-detail-stat strong{font-size:14px}
+body.uncal-app .admin-detail-aside h3{margin:22px 0 8px;font-size:14px}
+body.uncal-app .admin-detail-reviews{list-style:none;margin:0;padding:0}
+body.uncal-app .admin-detail-reviews li{padding:11px 0;border-top:1px solid #edf1ed;font-size:12px}
+body.uncal-app .admin-detail-reviews p{margin:4px 0 0;color:var(--uncal-teks-keterangan)}
+body.uncal-app .admin-detail-danger-zone{margin-top:22px;padding:15px;border:1px solid #f0d5cf;border-radius:15px;background:#fff9f7}
+body.uncal-app .admin-detail-danger-zone p{margin:0 0 12px;color:#76534d;font-size:12px;line-height:1.55}
+body.uncal-app .admin-detail-danger-zone form,.admin-detail-danger-zone button{width:100%}
+body.uncal-app .admin-detail-danger-zone .button{min-height:44px;border-radius:12px;font-size:13px}
+@media(max-width:760px){body.uncal-app .admin-detail-grid{grid-template-columns:1fr}body.uncal-app .admin-detail-aside{position:static}body.uncal-app .admin-detail-facts{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){body.uncal-app .admin-catalog-actions{flex-wrap:wrap;white-space:normal}body.uncal-app .admin-catalog-actions .button{min-height:36px;padding:0 11px;font-size:11px}body.uncal-app .admin-detail-facts{grid-template-columns:1fr}body.uncal-app .admin-detail-facts .admin-detail-description{grid-column:auto}body.uncal-app .admin-detail-photos{grid-template-columns:repeat(2,minmax(0,1fr))}body.uncal-app .admin-detail-photos img{height:135px}}
+
+/* Traveler-submitted listing information reports. */
 body.uncal-app .listing-info-report{margin-top:22px;padding:15px 17px;border:1px solid var(--uncal-garis-pemisah);border-radius:15px;background:#f8fbf8}
 body.uncal-app .listing-info-report summary{color:var(--uncal-teks-aksen);font-size:13px;font-weight:700;cursor:pointer}
 body.uncal-app .listing-info-report-content{max-width:620px;padding-top:12px}
@@ -1460,3 +1491,72 @@ body.uncal-app .home-carousel-controls{display:none}
  body.uncal-app .home-carousel-count{min-width:36px;color:#66766a;font-size:10px;font-variant-numeric:tabular-nums;text-align:center}
  body.uncal-app .home-carousel-hint{display:block;margin:0;color:#748176;font-size:9px;line-height:1.4;text-align:right}
 }
+body.uncal-app .blocklist-actions{display:flex;align-items:center;gap:8px;flex:none}
+body.uncal-app .blocklist-actions form{margin:0}
+body.uncal-app .blocklist-actions button{min-height:40px;padding:0 13px;border-radius:12px;font-size:13px;white-space:nowrap}
+body.uncal-app .blocklist-actions .blocklist-delete{border:1px solid #f0d4cf;background:#fff8f6;color:#a13f32}
+body.uncal-app .blocklist-actions .blocklist-delete:hover{border-color:#deb1a8;background:#fbece9;box-shadow:none}
+@media(max-width:600px){body.uncal-app .blocklist-actions{flex-direction:column;align-items:stretch;gap:6px}body.uncal-app .blocklist-actions button{width:100%;min-height:36px;padding:0 9px;font-size:11px}}
+
+/* Small unread counter on the header bell. */
+body.uncal-app .topbar-icon{position:relative;flex:0 0 44px;padding:0;overflow:visible;text-decoration:none}
+body.uncal-app .notification-count{position:absolute;top:-4px;right:-5px;display:grid;min-width:19px;height:19px;place-items:center;padding:0 5px;border:2px solid var(--uncal-latar-halaman);border-radius:999px;background:#c85a32;color:#fff;font-size:9px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px rgba(75,37,23,.2);transition:transform .16s ease}
+body.uncal-app .notification-count[hidden]{display:none!important}
+body.uncal-app .topbar-icon:hover .notification-count{transform:scale(1.06)}
+@media(max-width:600px){body.uncal-app .topbar-icon{flex-basis:40px}body.uncal-app .notification-count{top:-3px;right:-4px;min-width:18px;height:18px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){body.uncal-app .notification-count{transition:none}}
+
+/* Admin listing detail: calm editorial header and compact return link. */
+body.uncal-app main.wrap.content.admin-listing-detail-page{display:block;width:min(100% - 40px,1120px);padding-top:22px}
+body.uncal-app .admin-listing-detail-page .admin-detail-back{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:34px;margin:0 0 20px;padding:0;border:0;border-radius:0;background:transparent;color:#52705d;font-size:12px;font-weight:650;line-height:1;text-decoration:none;box-shadow:none}
+body.uncal-app .admin-listing-detail-page .admin-detail-back span{display:grid;width:27px;height:27px;place-items:center;border:1px solid #dce7dd;border-radius:9px;background:#fff;color:#315a40;font-size:16px;transition:transform .16s ease,border-color .16s ease}
+body.uncal-app .admin-listing-detail-page .admin-detail-back:hover{background:transparent;color:#1b6042;text-decoration:none;box-shadow:none}
+body.uncal-app .admin-listing-detail-page .admin-detail-back:hover span{transform:translateX(-2px);border-color:#b8cfbc}
+body.uncal-app .admin-listing-detail-page>.section-head{align-items:center;margin:0 0 20px;padding:0 2px}
+body.uncal-app .admin-listing-detail-page>.section-head h1{margin:5px 0 4px;color:#202a24;font-size:clamp(24px,4vw,34px);font-weight:700;line-height:1.12;letter-spacing:-.045em}
+body.uncal-app .admin-listing-detail-page>.section-head .eyebrow{margin:0;color:#52765c;font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+body.uncal-app .admin-listing-detail-page>.section-head .meta{margin:0;font-size:12px;line-height:1.5}
+body.uncal-app .admin-listing-detail-page>.section-head>.badge{flex:none;margin-left:12px}
+body.uncal-app .admin-listing-detail-page .admin-detail-grid{grid-template-columns:minmax(0,1.6fr) minmax(270px,.75fr);gap:16px}
+body.uncal-app .admin-listing-detail-page .admin-detail-grid>.panel{padding:22px;border-radius:19px;box-shadow:0 5px 18px rgba(27,67,50,.035)}
+body.uncal-app .admin-listing-detail-page .admin-detail-photos{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:26px}
+body.uncal-app .admin-listing-detail-page .admin-detail-photos img{display:block;width:100%;height:clamp(160px,24vw,250px);border:1px solid #e5ebe5;border-radius:14px;object-fit:cover}
+body.uncal-app .admin-listing-detail-page .admin-detail-facts>div{padding:12px 0}
+body.uncal-app .admin-listing-detail-page .admin-detail-facts dt,body.uncal-app .admin-listing-detail-page .admin-detail-stat span{font-size:11px;letter-spacing:.01em}
+body.uncal-app .admin-listing-detail-page .admin-detail-facts dd{font-size:13px;line-height:1.55}
+body.uncal-app .admin-listing-detail-page .admin-detail-danger-zone{border-color:#efddd7;background:#fffaf8}
+body.uncal-app .admin-listing-detail-page .admin-detail-danger-zone .button{width:100%;min-height:44px;border-radius:12px;background:#b74638;color:#fff}
+body.uncal-app .admin-listing-detail-page .admin-detail-danger-zone .button:hover{background:#96382e;box-shadow:0 7px 16px rgba(150,56,46,.15)}
+body.uncal-app .admin-listing-detail-page .admin-detail-danger-zone .button.secondary{background:#e8f5e9;color:#2c694e}
+@media(max-width:760px){body.uncal-app main.wrap.content.admin-listing-detail-page{width:min(100% - 32px,560px);padding-top:14px}body.uncal-app .admin-listing-detail-page .admin-detail-back{margin-bottom:16px}body.uncal-app .admin-listing-detail-page>.section-head{align-items:flex-start;gap:10px;margin-bottom:14px}body.uncal-app .admin-listing-detail-page>.section-head h1{font-size:25px;line-height:1.12}body.uncal-app .admin-listing-detail-page>.section-head>.badge{margin-top:19px}body.uncal-app .admin-listing-detail-page .admin-detail-grid{grid-template-columns:1fr;gap:12px}body.uncal-app .admin-listing-detail-page .admin-detail-grid>.panel{padding:16px;border-radius:16px}body.uncal-app .admin-listing-detail-page .admin-detail-photos{grid-template-columns:1fr;gap:8px;margin-bottom:22px}body.uncal-app .admin-listing-detail-page .admin-detail-photos img{height:auto;max-height:260px;aspect-ratio:16/10}body.uncal-app .admin-listing-detail-page .admin-detail-aside{position:static}body.uncal-app .admin-listing-detail-page .admin-detail-danger-zone{margin-top:16px}}
+@media(max-width:380px){body.uncal-app main.wrap.content.admin-listing-detail-page{width:calc(100% - 26px)}body.uncal-app .admin-listing-detail-page>.section-head h1{font-size:23px}body.uncal-app .admin-listing-detail-page>.section-head .meta{max-width:230px;font-size:11px}body.uncal-app .admin-listing-detail-page>.section-head>.badge{font-size:10px}body.uncal-app .admin-listing-detail-page .admin-detail-facts{grid-template-columns:1fr}}
+
+/* Shared heading scale: page titles, section titles, and card titles stay distinct. */
+body.uncal-app .section-head h1{margin:4px 0 6px;color:var(--uncal-teks-utama);font-size:clamp(26px,3.1vw,34px);font-weight:700;line-height:1.14;letter-spacing:-.045em}
+body.uncal-app .section-head h2{margin:0;color:var(--uncal-teks-utama);font-size:21px;font-weight:700;line-height:1.3;letter-spacing:-.025em}
+body.uncal-app .section-head h3{margin:0;color:var(--uncal-teks-utama);font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
+body.uncal-app .section-head h1+p,body.uncal-app .section-head h2+p,body.uncal-app .section-head h3+p{margin-top:6px}
+@media(max-width:600px){body.uncal-app .section-head h1{font-size:26px;line-height:1.16}body.uncal-app .section-head h2{font-size:19px;line-height:1.3}body.uncal-app .section-head h3{font-size:16px;line-height:1.35}}
+
+/* Report metrics have no leading icon; stack label, value, and context vertically. */
+body.uncal-admin .admin-report-stats .stat-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-height:144px;padding:18px 17px}
+body.uncal-admin .admin-report-stats .stat-copy{display:flex;flex-direction:column;gap:3px;width:100%;color:#647368;font-size:12px;line-height:1.35;font-weight:600}
+body.uncal-admin .admin-report-stats .stat-copy>span{min-height:17px;overflow-wrap:anywhere}
+body.uncal-admin .admin-report-stats .stat-copy strong{display:block;margin:1px 0 7px;color:#202a24;font-size:34px;line-height:1.05;letter-spacing:-.055em;font-weight:750;font-variant-numeric:tabular-nums}
+body.uncal-admin .admin-report-stats .stat-caption{grid-column:auto;margin-top:auto;color:#68776d;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:760px){body.uncal-admin .admin-report-stats{gap:10px;margin:16px 0}body.uncal-admin .admin-report-stats .stat-tile{min-height:128px;padding:14px}}
+@media(max-width:420px){body.uncal-admin .admin-report-stats{gap:8px}body.uncal-admin .admin-report-stats .stat-tile{min-height:119px;padding:12px;border-radius:15px}body.uncal-admin .admin-report-stats .stat-copy{font-size:11px}body.uncal-admin .admin-report-stats .stat-copy strong{margin:2px 0 5px;font-size:29px}body.uncal-admin .admin-report-stats .stat-caption{font-size:10px;line-height:1.35}}
+
+body.uncal-admin .category-edit-form{display:flex;align-items:center;gap:8px;min-width:250px}
+body.uncal-admin .category-edit-form input{min-width:0;max-width:320px;min-height:42px;padding:9px 12px}
+body.uncal-admin .category-edit-form .button{white-space:nowrap}
+body.uncal-admin .admin-page form .button.danger{background:#fff2ed;color:#98432b;border:1px solid #efc8b9}
+body.uncal-admin .admin-page form .button.danger:hover:not(:disabled){background:#fce5dc}
+body.uncal-admin .admin-page form .button.danger:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){body.uncal-admin .category-edit-form{align-items:stretch;flex-direction:column;min-width:160px}body.uncal-admin .category-edit-form input{width:100%}body.uncal-admin .admin-report-grid>.panel{min-width:0}}
+
+/* Keep report actions together below the title so the last button never wraps alone. */
+body.uncal-admin .admin-reports>.admin-reports-heading{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:14px}
+body.uncal-admin .admin-reports-heading>.actions{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:10px;width:max-content;max-width:100%}
+body.uncal-admin .admin-reports-heading>.actions>.button{white-space:nowrap}
+@media(max-width:760px){body.uncal-admin .admin-reports-heading>.actions{display:grid;grid-template-columns:1fr;width:100%}body.uncal-admin .admin-reports-heading>.actions>.button{width:100%}}
